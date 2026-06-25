@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quem e esse personagem? - Genshin Impact</title>
+  <link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@400;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --fundo:    #0a1a17;
+      --painel:   #0e2420;
+      --card:     #102820;
+      --borda:    #1a4a3a;
+      --verde:    #4ecba8;
+      --verde2:   #8eecd4;
+      --dourado:  #c8993a;
+      --dourado2: #f0cc6a;
+      --branco:   #dff5ef;
+      --fraco:    #6aaa90;
+      --acerto:   #5cb87a;
+      --erro:     #d95050;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: var(--fundo);
+      color: var(--branco);
+      font-family: 'Nunito', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      background-color: rgba(14, 36, 32, 0.95);
+      border-bottom: 2px solid var(--dourado);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .logo .subtitulo {
+      font-size: .7rem;
+      color: var(--verde);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      display: block;
+    }
+
+    .logo h1 {
+      font-family: 'Philosopher', serif;
+      font-size: 1.45rem;
+      color: var(--dourado2);
+    }
+
+    .placar { display: flex; gap: 12px; }
+
+    .placar-box {
+      background-color: rgba(200, 153, 58, 0.08);
+      border: 1px solid rgba(200, 153, 58, 0.35);
+      border-radius: 8px;
+      padding: 6px 14px;
+      text-align: center;
+      min-width: 72px;
+    }
+
+    .placar-box .label {
+      font-size: .65rem;
+      color: var(--fraco);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      display: block;
+    }
+
+    .placar-box .valor {
+      font-family: 'Philosopher', serif;
+      font-size: 1.3rem;
+      color: var(--dourado2);
+      display: block;
+    }
+
+    main {
+      width: 100%;
+      max-width: 680px;
+      padding: 26px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card-personagem {
+      background-color: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 26px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+    }
+
+    .card-personagem::before {
+      content: '';
+      position: absolute;
+      top: 8px; left: 8px;
+      width: 22px; height: 22px;
+      border-top: 2px solid var(--dourado);
+      border-left: 2px solid var(--dourado);
+      border-radius: 4px 0 0 0;
+    }
+
+    .card-personagem::after {
+      content: '';
+      position: absolute;
+      bottom: 8px; right: 8px;
+      width: 22px; height: 22px;
+      border-bottom: 2px solid var(--dourado);
+      border-right: 2px solid var(--dourado);
+      border-radius: 0 0 4px 0;
+    }
+
+    .img-personagem {
+      width: 200px;
+      height: 200px;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 12px;
+      filter: brightness(0);
+      transition: filter 1s ease, border-color 1s ease, box-shadow 1s ease;
+      border: 3px solid var(--borda);
+    }
+
+    .img-personagem.revelado {
+      filter: brightness(1);
+      border-color: var(--dourado);
+      box-shadow: 0 0 22px rgba(200, 153, 58, 0.45);
+    }
+
+    .bolinhas-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bolinhas-label {
+      font-size: .75rem;
+      color: var(--fraco);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .bolinhas { display: flex; gap: 8px; }
+
+    .bolinha {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background-color: var(--verde);
+      box-shadow: 0 0 6px rgba(78, 203, 168, 0.6);
+      transition: background-color .4s, box-shadow .4s;
+    }
+
+    .bolinha.usada {
+      background-color: var(--borda);
+      box-shadow: none;
+    }
+
+    .area-tentativa { display: flex; gap: 10px; }
+
+    .area-tentativa input {
+      flex: 1;
+      background-color: var(--painel);
+      border: 1.5px solid var(--borda);
+      border-radius: 10px;
+      padding: 13px 16px;
+      color: var(--branco);
+      font-family: 'Nunito', sans-serif;
+      font-size: .95rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .area-tentativa input:focus       { border-color: var(--dourado); }
+    .area-tentativa input::placeholder { color: var(--fraco); }
+    .area-tentativa input:disabled    { opacity: .5; }
+
+    .area-tentativa button {
+      background-color: var(--dourado);
+      color: #0a1a17;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 22px;
+      font-family: 'Philosopher', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color .2s;
+      white-space: nowrap;
+    }
+
+    .area-tentativa button:hover    { background-color: var(--dourado2); }
+    .area-tentativa button:disabled { background-color: var(--borda); color: var(--fraco); cursor: not-allowed; }
+
+    .mensagem {
+      text-align: center;
+      font-size: .95rem;
+      font-weight: 700;
+      font-family: 'Philosopher', serif;
+      min-height: 22px;
+    }
+
+    .mensagem.acerto { color: var(--acerto); }
+    .mensagem.erro   { color: var(--erro); }
+    .mensagem.neutro { color: var(--verde); }
+
+    .btn-proximo {
+      display: none;
+      background-color: transparent;
+      border: 2px solid var(--dourado);
+      color: var(--dourado2);
+      border-radius: 10px;
+      padding: 12px 32px;
+      font-family: 'Philosopher', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      align-self: center;
+      transition: background-color .2s;
+    }
+
+    .btn-proximo:hover { background-color: rgba(200, 153, 58, 0.1); }
+
+    .historico-section {
+      background-color: var(--card);
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 20px;
+      position: relative;
+    }
+
+    .historico-section::before {
+      content: '';
+      position: absolute;
+      top: 8px; left: 8px;
+      width: 18px; height: 18px;
+      border-top: 2px solid var(--dourado);
+      border-left: 2px solid var(--dourado);
+      border-radius: 4px 0 0 0;
+    }
+
+    .historico-section h2 {
+      font-family: 'Philosopher', serif;
+      font-size: 1rem;
+      color: var(--dourado2);
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--borda);
+    }
+
+    .historico-lista {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .historico-item {
+      border-left: 3px solid var(--borda);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: .83rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .historico-item.acerto  { border-left-color: var(--verde); }
+    .historico-item.derrota { border-left-color: var(--erro); }
+    .historico-item .nome      { color: var(--branco); font-weight: 700; }
+    .historico-item .resultado { color: var(--fraco); font-size: .78rem; }
+
+    .historico-vazio {
+      color: var(--fraco);
+      font-size: .83rem;
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .btn-limpar {
+      margin-top: 12px;
+      background: none;
+      border: 1px solid var(--borda);
+      color: var(--fraco);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: .78rem;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      transition: border-color .2s, color .2s;
+    }
+
+    .btn-limpar:hover { border-color: var(--erro); color: var(--erro); }
+
+    footer {
+      padding: 18px;
+      color: var(--fraco);
+      font-size: .72rem;
+      text-align: center;
+      opacity: .7;
+    }
+
+    @media (max-width: 480px) {
+      header { flex-direction: column; }
+      .img-personagem { width: 160px; height: 160px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="subtitulo">Genshin Impact</span>
+    <h1>Quem e esse personagem?</h1>
+  </div>
+  <div class="placar">
+    <div class="placar-box">
+      <span class="label">Pontos</span>
+      <span class="valor" id="pontos">0</span>
+    </div>
+    <div class="placar-box">
+      <span class="label">Recorde</span>
+      <span class="valor" id="recorde">0</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="card-personagem">
+    <img id="img-personagem" class="img-personagem" src="" alt="Personagem misterioso"/>
+    <div class="bolinhas-wrapper">
+      <span class="bolinhas-label">Tentativas</span>
+      <div class="bolinhas">
+        <div class="bolinha"></div>
+        <div class="bolinha"></div>
+        <div class="bolinha"></div>
+        <div class="bolinha"></div>
+        <div class="bolinha"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="area-tentativa">
+    <input type="text" id="campo" placeholder="Digite o nome do personagem..." autocomplete="off"/>
+    <button id="btn-tentar">Tentar</button>
+  </div>
+
+  <p class="mensagem" id="mensagem"></p>
+
+  <button class="btn-proximo" id="btn-proximo">Proximo personagem</button>
+
+  <section class="historico-section">
+    <h2>Historico de partidas</h2>
+    <ul class="historico-lista" id="historico-lista"></ul>
+    <button class="btn-limpar" id="btn-limpar">Limpar historico</button>
+  </section>
+
+</main>
+
+<footer>Projeto educacional de front-end</footer>
+
+<script>
+
+  const personagens = [
+    { nome: 'hu Tao',   imagem: 'https://wiki.hoyolab.com/_ipx/f_webp/https://bbs.hoyolab.com/hoyowiki/picture/character/%25E8%2583%25A1%25E6%25A1%2583/avatar.png'   },
+    { nome: 'scaramouche',    imagem: 'https://upload-static.hoyoverse.com/hoyolab-wiki/2022/12/07/16791688/12542bc6cf68564e0327323e42658815_3218000872074801831.png?x-oss-process=image%2Fformat%2Cwebp'     },
+    { nome: 'clorinde',   imagem: 'https://act-upload.hoyoverse.com/event-ugc-hoyowiki/2024/06/05/11094433/fe6f60623339b40a1df26bf022b3a94a_38293408002978563.png?x-oss-process=image%2Fformat%2Cwebp'    },
+    { nome: 'zhongli',  imagem: 'https://wiki.hoyolab.com/_ipx/f_webp/https://bbs.hoyolab.com/hoyowiki/picture/character/%25E9%2592%259F%25E7%25A6%25BB/avatar.png'   },
+    { nome: 'kinich',   imagem: 'https://act-webstatic.hoyoverse.com/event-static-hoyowiki-admin/2024/09/12/59b68bd99f0ded103af4c8c4098cca23_6304019452837594890.png?x-oss-process=image%2Fformat%2Cwebp'    },
+  ];
+
+  let personagemAtual = null;
+  let tentativas      = 0;
+  let jogoAtivo       = false;
+  const MAX           = 5;
+
+  const imgPersonagem  = document.getElementById('img-personagem');
+  const bolinhas       = document.querySelectorAll('.bolinha');
+  const campo          = document.getElementById('campo');
+  const btnTentar      = document.getElementById('btn-tentar');
+  const mensagem       = document.getElementById('mensagem');
+  const btnProximo     = document.getElementById('btn-proximo');
+  const historicoLista = document.getElementById('historico-lista');
+  const exibePontos    = document.getElementById('pontos');
+  const exibeRecorde   = document.getElementById('recorde');
+
+  function getPontos()    { return parseInt(localStorage.getItem('g_pts')  || '0'); }
+  function getRecorde()   { return parseInt(localStorage.getItem('g_rec')  || '0'); }
+  function getHistorico() { return JSON.parse(localStorage.getItem('g_hist') || '[]'); }
+
+  function salvarPontos(v)  { localStorage.setItem('g_pts', v);  exibePontos.textContent  = v; }
+  function salvarRecorde(v) { localStorage.setItem('g_rec', v);  exibeRecorde.textContent = v; }
+
+  function adicionarHistorico(entrada) {
+    const lista = getHistorico();
+    lista.unshift(entrada);
+    if (lista.length > 10) lista.pop();
+    localStorage.setItem('g_hist', JSON.stringify(lista));
+  }
+
+  function renderizarHistorico() {
+    const lista = getHistorico();
+    historicoLista.innerHTML = '';
+
+    if (lista.length === 0) {
+      historicoLista.innerHTML = '<p class="historico-vazio">Nenhuma partida registrada ainda.</p>';
+      return;
+    }
+
+    lista.forEach(entrada => {
+      const li = document.createElement('li');
+      li.className = 'historico-item ' + (entrada.acertou ? 'acerto' : 'derrota');
+
+      const nome = document.createElement('span');
+      nome.className = 'nome';
+      nome.textContent = entrada.personagem;
+
+      const resultado = document.createElement('span');
+      resultado.className = 'resultado';
+      resultado.textContent = entrada.acertou
+        ? `Acertou em ${entrada.tentativas} tentativa(s)`
+        : 'Nao acertou';
+
+      li.appendChild(nome);
+      li.appendChild(resultado);
+      historicoLista.appendChild(li);
+    });
+  }
+
+  function atualizarBolinhas() {
+    bolinhas.forEach((b, i) => b.classList.toggle('usada', i < tentativas));
+  }
+
+  function novaRodada() {
+    jogoAtivo = false;
+    tentativas = 0;
+    atualizarBolinhas();
+    imgPersonagem.classList.remove('revelado');
+    btnProximo.style.display = 'none';
+    mensagem.textContent = '';
+    mensagem.className = 'mensagem';
+
+    const indice = Math.floor(Math.random() * personagens.length);
+    personagemAtual = personagens[indice];
+
+    imgPersonagem.src = personagemAtual.imagem;
+
+    jogoAtivo = true;
+    btnTentar.disabled = false;
+    campo.disabled = false;
+    campo.value = '';
+    campo.focus();
+  }
+
+  function processarTentativa() {
+    if (!jogoAtivo || !campo.value.trim()) return;
+
+    const digitado = campo.value.trim().toLowerCase();
+    const correto  = personagemAtual.nome.toLowerCase();
+
+    tentativas++;
+    atualizarBolinhas();
+
+    const restam = MAX - tentativas;
+
+    if (digitado === correto) {
+      imgPersonagem.classList.add('revelado');
+      jogoAtivo = false;
+      btnTentar.disabled = true;
+      campo.disabled = true;
+
+      const ganhos = restam + 1;
+      const total  = getPontos() + ganhos;
+      salvarPontos(total);
+      if (total > getRecorde()) salvarRecorde(total);
+
+      mensagem.textContent = `Voce acertou! Era ${personagemAtual.nome}. +${ganhos} pontos.`;
+      mensagem.className = 'mensagem acerto';
+      adicionarHistorico({ personagem: personagemAtual.nome, acertou: true,  tentativas });
+      btnProximo.style.display = 'block';
+
+    } else if (restam === 0) {
+      imgPersonagem.classList.add('revelado');
+      jogoAtivo = false;
+      btnTentar.disabled = true;
+      campo.disabled = true;
+
+      mensagem.textContent = `Que pena! Era ${personagemAtual.nome}. Pontos zerados.`;
+      mensagem.className = 'mensagem erro';
+      salvarPontos(0);
+      adicionarHistorico({ personagem: personagemAtual.nome, acertou: false, tentativas });
+      btnProximo.style.display = 'block';
+
+    } else {
+      mensagem.textContent = `Nao e esse. Restam ${restam} tentativa(s).`;
+      mensagem.className = 'mensagem erro';
+    }
+
+    renderizarHistorico();
+    campo.value = '';
+    campo.focus();
+  }
+
+
+  btnTentar.addEventListener('click', processarTentativa);
+
+  campo.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') processarTentativa();
+  });
+
+  btnProximo.addEventListener('click', novaRodada);
+
+  document.getElementById('btn-limpar').addEventListener('click', function() {
+    ['g_pts', 'g_rec', 'g_hist'].forEach(k => localStorage.removeItem(k));
+    salvarPontos(0);
+    salvarRecorde(0);
+    renderizarHistorico();
+  });
+
+  exibePontos.textContent  = getPontos();
+  exibeRecorde.textContent = getRecorde();
+  renderizarHistorico();
+  novaRodada();
+
+</script>
+</body>
+</html>
